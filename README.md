@@ -2,13 +2,15 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 # RedditLens: social intelligence for small teams
 
+![RedditLens landing page: paste a thread, a subreddit or a keyword and get a scored SWOT](.github/assets/landing.jpg)
+
 [![RedditLens demo: pick a subreddit, collect and score every comment, get a SWOT with sources, ask questions](.github/assets/redditlens-demo.gif)](.github/assets/redditlens-demo.mp4)
 
 **▶ [Watch the full demo (1:50, with voice)](.github/assets/redditlens-demo.mp4)**
 
-> Your customers already explain your market on Reddit. RedditLens reads a whole community in about 30 seconds, scores every comment, writes a SWOT where each point links to the real comment, and answers your questions with sources.
+> Your customers already explain your market on Reddit. RedditLens reads a whole community in seconds, scores every comment, writes a SWOT where each point links to the real comment, and answers your questions with sources.
 
-**Repository:** <https://github.com/yomazini/ft_transcendence> · **API docs:** `https://localhost:8080/api/docs` after `make up`
+**Repository:** <https://github.com/MEHDIJAD/RedditLens> (continues the team project [ft_transcendence](https://github.com/yomazini/ft_transcendence)) · **API docs:** `https://localhost:8080/api/docs` after `make up`
 
 [![Stack](https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,nestjs,python,fastapi,postgres,redis,nginx,docker,prometheus,grafana,githubactions)](#technical-stack)
 
@@ -33,7 +35,7 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 - **Paid plans**: demo checkout with `stripe test-mode` (no real money). The plan limits the number of members.
 - **Public API** with an API key for each organization.
 - Security: ModSecurity **WAF**, HashiCorp **Vault** for secrets, data isolation for each organization, HTTPS only, **30 API requests per minute per IP** in nginx (burst 40).
-- Operations: **Prometheus + Grafana** (8 dashboards, 5 alert rules), **status page** (Gatus), daily database **backups** to MinIO and a **restore procedure**.
+- Operations: **Prometheus + Grafana** (16 dashboards, 5 alert rules), **status page** (Gatus), daily database **backups** to MinIO and a **restore procedure**.
 
 ## Instructions
 
@@ -47,14 +49,14 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 | OpenSSL        | any version that supports the `openssl` commands in the `Makefile` | `openssl version`        |
 | Google Chrome  | latest stable                                                      | —                        |
 | Disk space     | about 12 GB free for the images                                    | `df -h`                  |
-| Internet       | Reddit, OpenRouter, Stripe test mode, Mailtrap, 42 intra           | —                        |
+| Internet       | Reddit, OpenRouter, Stripe test mode, Mailtrap, 42 intra, Google   | —                        |
 
 `make up` uses OpenSSL to make a self-signed certificate in `nginx/cert/` if none exists.
 
 ### Setup
 
 ```bash
-git clone https://github.com/yomazini/ft_transcendence.git ft_transcendence && cd ft_transcendence
+git clone https://github.com/MEHDIJAD/RedditLens.git RedditLens && cd RedditLens
 cp .env.example .env
 ```
 
@@ -79,6 +81,38 @@ Fill `.env`. Every `changeme` must get a real value.
 
 `.env` is ignored by git. At start, Vault keeps these secrets, and the services read them from Vault.
 
+### OAuth setup (42 and Google)
+
+Both logins use OAuth 2: the user types their password only on 42 or Google, and RedditLens gets back a code that it exchanges for the user's profile. Each provider needs an app with the exact callback URL.
+
+**42 (needed for 42 login)**
+
+1. Open <https://profile.intra.42.fr/oauth/applications/new> and create an application.
+2. Redirect URI: `https://localhost:8080/api/auth/42/callback`. Scope: `public`.
+3. Copy the **UID** to `FORTYTWO_CLIENT_ID` and the **SECRET** to `FORTYTWO_CLIENT_SECRET`.
+4. 42 makes the secret expire: when the intra shows a new one, put it in `.env` and restart with `make down` then `make up`.
+
+Guides: [getting started](https://api.intra.42.fr/apidoc/guides/getting_started) · [web application flow](https://api.intra.42.fr/apidoc/guides/web_application_flow)
+
+**Google (optional)**
+
+1. In Google Cloud Console, create a project, then open **Google Auth Platform**. Set the audience to **External** and add your Gmail as a **test user** (while the app is in testing, only test users can sign in).
+2. **Clients → Create client** (<https://console.cloud.google.com/auth/clients>), type **Web application**.
+3. Authorized redirect URI: `https://localhost:8080/api/auth/google/callback`.
+4. Copy the client ID to `GOOGLE_CLIENT_ID` and the client secret to `GOOGLE_CLIENT_SECRET`, then restart.
+
+Guides: [OAuth 2.0 for web server apps](https://developers.google.com/identity/protocols/oauth2/web-server) · [manage OAuth clients](https://support.google.com/cloud/answer/15549257)
+
+**If login fails**
+
+| You see | Cause | Fix |
+| --- | --- | --- |
+| `invalid_client` after 42 login | the 42 secret expired or changed | new secret from the intra in `.env`, then `make down` and `make up` |
+| `redirect_uri_mismatch` | the callback in the provider is not exactly the one in `.env` | copy it exactly: `https`, `localhost`, port `8080`, no `/` at the end |
+| `403 Forbidden` after Google | an old WAF rule blocked Google's callback | pull the latest code (fixed in nginx rule 100120) |
+| `access_denied` on Google | your account is not a test user | add it under Google Auth Platform → Audience |
+| the Google button says it is not set up | `GOOGLE_CLIENT_ID` or `GOOGLE_CLIENT_SECRET` is empty | fill both, or ignore: Google login is optional |
+
 ### Run
 
 ```bash
@@ -101,7 +135,7 @@ Other commands: `make down` (stop, keep the data) · `make clean` (stop and dele
 
 | Member              | Login    | Role(s)                  | Responsibilities                                                                                              |
 | ------------------- | -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| Youssef Mazini      | ymazini | Tech Lead, Developer, PO | architecture and API contract, gateway-svc, analysis-svc (AI pipeline, RAG), Redis / BullMQ                   |
+| Youssef Mazini      | ymazini  | Tech Lead, Developer, PO | architecture and API contract, gateway-svc, analysis-svc (AI pipeline, RAG), Redis / BullMQ                   |
 | El Mehdi El Garouaz | eel-garo | Developer, PM            | auth-svc (accounts, organizations, roles, 42 OAuth, 2FA, GDPR), auth pages, Prometheus + Grafana |
 | Ossama Souadi       | osouadi  | Developer                | database schema and migrations, reporting-svc, analytics dashboard, exports, backups and restore, status page |
 | Elmadani Babkrani   | ebabkran | Developer                | scraper-svc, nginx + ModSecurity WAF, TLS, Vault, Redis / BullMQ                                                          |
@@ -109,7 +143,7 @@ Other commands: `make down` (stop, keep the data) · `make clean` (stop and dele
 
 ## Project Management
 
-- **Organization:** one owner for each service (table above). We started with 2 weeks of learning and planning (July 2026). The first commit is from 2026-08-06. The build took more time than the 8 weeks in our first plan; it continued until November 2026. We had integration days when services had to work together.
+- **Organization:** one owner for each service (table above). We started with 2 weeks of learning and planning (July 2026). The first commit is from 2026-08-06. The build took more time than the 8 weeks in our first plan; it continued until November 2026, and the RedditLens work (Google login, recovery codes, activity log, the demo video) continued in December 2026. We had integration days when services had to work together.
 - **Tasks:** GitHub Issues (one issue for each feature or fix, assigned to its owner), feature branches, pull requests into `dev` (the branch is protected: a PR and the Gitleaks check are necessary).
 - **Reviews:** a teammate reviews each PR before the merge.
 - **Git history:** each member commits their own work on their own branches. Commit messages use `type(scope): message` (for example `feat(auth): …`, `fix(compose): …`).
@@ -133,7 +167,7 @@ Other commands: `make down` (stop, keep the data) · `make clean` (stop and dele
 | Observability | Prometheus, Grafana, postgres / redis / node exporters                                           | metrics, dashboards, alerts                                                                              |
 | Status page   | Gatus                                                                                            | health of every service on one page                                                                      |
 | Storage       | MinIO                                                                                            | database backups                                                                                         |
-| Payments      | `stripe test-mode`  + the Stripe Node library                               | demo of paid plans with the real Stripe API shape and no real money                                      |
+| Payments      | `stripe test-mode` + the Stripe Node library                               | demo of paid plans with the real Stripe API shape and no real money                                      |
 | Delivery      | Docker Compose, Make, GitHub Actions (Gitleaks, Docker build)                                    | start with one command; CI checks for secrets and builds the images                                      |
 
 
@@ -192,7 +226,7 @@ When an organization is deleted, its memberships, API key, subscription, activit
 | Status page                      | Gatus checks every service                                                                                                            | Ossama                                        |
 | WAF and TLS                      | ModSecurity + OWASP rules in nginx, HTTPS, security headers                                                                           | Madani                                        |
 | Secrets                          | Vault production mode, AppRole for each service                                                                                       | Madani                                        |
-| Monitoring                       | Prometheus, exporters, 8 Grafana dashboards, 5 alert rules                                                                            | Mehdi (`/metrics` in each service: its owner) |
+| Monitoring                       | Prometheus, exporters, 16 Grafana dashboards, 5 alert rules                                                                            | Mehdi (`/metrics` in each service: its owner) |
 | API documentation                | Swagger UI                                                                                                                            | Mehdi, Youssef                                |
 | API keys                         | an Admin makes or revokes the API key of the organization                                                                             | Hamza (page), Youssef (gateway), Mehdi (auth) |
 | Billing                          | Free / Premium / Extra plans, checkout with `stripe test-mode`, payment history, cancel; Admin only; the member limit is checked at invite | Hamza (feature), Mehdi (integration, limits)  |
@@ -218,10 +252,10 @@ When an organization is deleted, its memberships, API key, subscription, activit
 | Real-time features (WebSockets)                                                  | Major | 2   | the job status changes while the user looks            | Socket.IO, Redis pub/sub, a room for each organization, reconnection                                       | Youssef, Madani       |
 | Complete RAG system                                                              | Major | 2   | main feature: ask questions about the collected data   | pgvector similarity search + LLM answers with citations                                                    | Youssef       |
 | WAF / ModSecurity (hardened) + HashiCorp Vault                                   | Major | 2   | public entry point and many API keys                   | nginx ModSecurity CRS; Vault AppRole and a policy for each service                                         | Madani        |
-| Monitoring system with Prometheus and Grafana                                    | Major | 2   | 10+ containers to watch                                | exporters, `/metrics`, provisioned dashboards, alert rules, Grafana login                                  | Mehdi         |
+| Monitoring system with Prometheus and Grafana                                    | Major | 2   | 10+ containers to watch                                | exporters, `/metrics`, 16 provisioned dashboards, 5 alert rules, Grafana login                                  | Mehdi         |
 | A public API with a secured API key, rate limiting and documentation                | Major | 2   | customers can use their data from their own tools      | API key per organization (hashed), nginx rate limit (429), Swagger at `/api/docs`; GET / POST / PUT / DELETE `/api/jobs`, `/api/reports/:id`, `/api/rag/query` | Youssef, Mehdi, Hamza, Madani |
 | Advanced analytics dashboard with data visualization                             | Major | 2   | users must see the trends in the data                  | Recharts line / bar / pie charts, live updates, CSV / XLSX / JSON export, date range and sentiment filters | Ossama        |
-| Remote authentication with OAuth 2.0                                             | Minor | 1   | students log in with 42                                | Passport 42 strategy                                                                                       | Mehdi         |
+| Remote authentication with OAuth 2.0                                             | Minor | 1   | students log in with 42                                | Passport 42 and Google strategies                                                                                       | Mehdi         |
 | Complete 2FA system                                                              | Minor | 1   | protect Admin accounts                                 | TOTP (otplib), QR code setup, code at login and at 42 login, disable with a code                           | Mehdi         |
 | Use an ORM for the database                                                      | Minor | 1   | typed queries, migrations                              | Prisma (reporting-svc owns the migrations)                                                                 | Ossama, Mehdi |
 | GDPR compliance features                                                         | Minor | 1   | users own their data                                   | export my data, delete with password confirmation, confirmation emails                                     | Mehdi         |
@@ -266,4 +300,4 @@ We used AI as a learning aid: it explained concepts, suggested what to read firs
 
 ## Contact
 
-Questions, bugs or ideas: open an issue on <https://github.com/yomazini/ft_transcendence/issues>.
+Questions, bugs or ideas: open an issue on <https://github.com/MEHDIJAD/RedditLens/issues>.
