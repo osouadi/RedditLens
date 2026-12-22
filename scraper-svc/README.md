@@ -2,7 +2,7 @@
 
 ## Description
 
-TODO
+`scraper-svc` (Python) collects the Reddit data for each analysis job. It is a BullMQ worker: it takes jobs from the `scrape-job` queue, reads Reddit in one of 4 modes (**Post**: one thread and its replies, **Subreddit**: the latest threads of a community, **Keyword**: threads that mention a phrase, **User**: the comments of one account), saves the comments with their Reddit link in PostgreSQL, then sends the job to the `analyze-job` queue. It shares the Reddit sessions between workers, reserves a session that is under Reddit's rate limit for each request, and BullMQ retries a job that fails.
 
 ## Instructions
 
