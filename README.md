@@ -2,13 +2,17 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 # RedditLens: social intelligence for small teams
 
+[![RedditLens demo: pick a subreddit, collect and score every comment, get a SWOT with sources, ask questions](.github/assets/redditlens-demo.gif)](.github/assets/redditlens-demo.mp4)
+
+**▶ [Watch the full demo (1:50, with voice)](.github/assets/redditlens-demo.mp4)**
+
 > Your customers already explain your market on Reddit. RedditLens reads a whole community in about 30 seconds, scores every comment, writes a SWOT where each point links to the real comment, and answers your questions with sources.
 
 **Repository:** <https://github.com/yomazini/ft_transcendence> · **API docs:** `https://localhost:8080/api/docs` after `make up`
 
 [![Stack](https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,nestjs,python,fastapi,postgres,redis,nginx,docker,prometheus,grafana,githubactions)](#technical-stack)
 
-**Contents:** [Description](#description) · [Screenshots](#screenshots) · [Instructions](#instructions) · [Team](#team-information) · [Project management](#project-management) · [Stack](#technical-stack) · [Database](#database-schema) · [Features](#features-list) · [Modules](#modules) · [Contributions](#individual-contributions) · [Resources](#resources) · [Contact](#contact)
+**Contents:** [Description](#description) · [Instructions](#instructions) · [Team](#team-information) · [Project management](#project-management) · [Stack](#technical-stack) · [Database](#database-schema) · [Features](#features-list) · [Modules](#modules) · [Contributions](#individual-contributions) · [Resources](#resources) · [Contact](#contact)
 
 
 ## Description
@@ -30,16 +34,6 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 - **Public API** with an API key for each organization.
 - Security: ModSecurity **WAF**, HashiCorp **Vault** for secrets, data isolation for each organization, HTTPS only, **30 API requests per minute per IP** in nginx (burst 40).
 - Operations: **Prometheus + Grafana** (8 dashboards, 5 alert rules), **status page** (Gatus), daily database **backups** to MinIO and a **restore procedure**.
-
-### Screenshots
-
-| Dashboard | Every comment, with its sentiment |
-| --- | --- |
-| ![Dashboard with KPIs, sentiment and AI insights](.github/assets/dashboard.jpg) | ![Comments page with sentiment filter, search and Reddit links](.github/assets/comments.jpg) |
-| **Ask the comments (RAG chat)** | **Each source opens on Reddit** |
-| ![Chat answer with cited comments](.github/assets/chat.jpg) | ![Source comment with an Open on Reddit button](.github/assets/citation.jpg) |
-| **Landing page** | **Plans** |
-| ![Landing page](.github/assets/landing.jpg) | ![Billing page with Free, Premium and Extra plans](.github/assets/billing.jpg) |
 
 ## Instructions
 

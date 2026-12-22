@@ -48,3 +48,5 @@ vault/creds/
 vault/audit/
 
 nginx/cert
+
+!.github/assets/redditlens-demo.mp4
