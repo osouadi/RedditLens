@@ -14,8 +14,20 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 [![Stack](https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,nestjs,python,fastapi,postgres,redis,nginx,docker,prometheus,grafana,githubactions)](#technical-stack)
 
-**Contents:** [Description](#description) · [Instructions](#instructions) · [Team](#team-information) · [Project management](#project-management) · [Stack](#technical-stack) · [Database](#database-schema) · [Features](#features-list) · [Modules](#modules) · [Contributions](#individual-contributions) · [Resources](#resources) · [Contact](#contact)
+**Contents:** [My contribution](#my-contribution) · [Description](#description) · [Instructions](#instructions) · [Team](#team-information) · [Project management](#project-management) · [Stack](#technical-stack) · [Database](#database-schema) · [Features](#features-list) · [Modules](#modules) · [Contributions](#individual-contributions) · [Resources](#resources) · [Contact](#contact)
 
+
+## My contribution
+
+I'm [Ossama Souadi](https://github.com/osouadi), one of the five developers. This is my copy of the team project. I worked on:
+
+- **Database:** the PostgreSQL schema and Prisma migrations, including `pgvector`
+- **Reporting API:** `reporting-svc` in NestJS, with report queries and CSV, XLSX and JSON exports
+- **Dashboard:** the analytics charts, date and sentiment filters, and report pages in Next.js
+- **Backups:** daily signed database backups to MinIO and the `make recover` restore command
+- **Status page:** service checks with Gatus
+
+My teammates' work is listed under [Individual Contributions](#individual-contributions).
 
 ## Description
 
