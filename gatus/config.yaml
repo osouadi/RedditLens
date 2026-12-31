@@ -22,7 +22,7 @@ endpoints:
     interval: 30s
     conditions:
       - "[STATUS] == 200"
-  - name: Reportin SVC
+  - name: Reporting SVC
     url: "http://reporting-svc:3003/health"
     interval: 30s
     conditions:
